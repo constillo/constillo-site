@@ -13,12 +13,12 @@
 - リポジトリ変数 `SITE_DEPLOY_ENABLED=true` と `SITE_AUTO_MAIN_DEPLOY_ENABLED=true` が必要。
 - `main` には、バイパスを許可しないリポジトリルールセット、PR必須、`repository-policy` および `site (constillo)` の必須チェックが必要。
 - `site-production-constillo` Environmentの配備ルールはブランチ `main` を明示的に許可する。既存タグ許可と必須レビューを維持する。Cloudflareの本番ドメインとWorkerの既存の紐付けを確認する。
-- Environment secret `CLOUDFLARE_DEPLOY_TOKEN` は必要最小限の専用トークンとし、個人用の広い管理トークンを使わない。Workers Scripts Writeはアカウント単位で、単独Workerへの権限分離を保証しない。
+- 本番Environmentに、`constillo-site` だけの Individual Workers Editor を付与した `CLOUDFLARE_WORKER_DEPLOY_TOKEN` と、`constillo.com` の Zone/DNS Read および Workers Metadata Read-Only を付与した `CLOUDFLARE_OBSERVE_TOKEN` を別々に保存する。配備ジョブはCloudflare APIの照合を読み取り用で実行し、Wranglerに渡すCloudflareトークンはWorker専用の配備用だけ。通常経路から旧トークンへの自動切り替えはしない。
 - 配備結果が不明なときは公開メタデータ・配備履歴・受入記録を先に照合する。既存実行の再試行は同一版の照合用であり、初回配備を代替しない。
 
 ## タグによる例外公開
 
-通常のmain配備とは別経路。別途承認された例外公開では、契約と同じ版のタグ `site/constillo/v<version>` の初回pushのみを使い、既存Environmentの必須レビューを維持する。既存のロールバック記録からの復旧は別操作とする。
+通常のmain配備とは別経路。別途承認された例外公開では、契約と同じ版のタグ `site/constillo/v<version>` の初回pushのみを使い、既存Environmentの必須レビューを維持する。この経路のみ既存の `CLOUDFLARE_DEPLOY_TOKEN` を使用する。既存のロールバック記録からの復旧は別操作とする。
 
 成果物と受入記録は90日保存する。長期保存は正式な保管先を使う。
 
